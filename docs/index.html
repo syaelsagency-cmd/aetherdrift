@@ -49,25 +49,37 @@ i, b.film { display: block; image-rendering: pixelated; }
   <div class="mondo" aria-hidden="true"><i class="scorre nuvole1"></i><i class="scorre nuvole2"></i><i class="scorre nuvole3"></i><i class="scorre terra"></i></div>
   <h1><img src="logo.png" width="1072" height="160" alt="AETHERDRIFT"></h1>
   <form>
-    <label for="codice">Scrivi il codice amici</label>
+    <label for="codice">Scrivi il tuo codice</label>
     <input id="codice" name="codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="esito">
     <button class="scarica">Entra</button>
-    <p id="esito" role="status">Lo ha chi ti ha mandato questa pagina.</p>
+    <p id="esito" role="status">È personale: te lo dà chi ti ha mandato questa pagina.</p>
     <noscript><p>Per aprire la pagina serve JavaScript.</p></noscript>
   </form>
 </header>
 <script>
-// Apre la pagina cifrata col codice amici. Il codice non parte mai da questo computer: qui dentro diventa la chiave che apre pagina.bin.
+// Apre la pagina cifrata col codice personale. Il codice non parte mai da questo computer: qui dentro diventa la chiave della sua riga in permessi.txt, e lì c'è quella di pagina.bin.
 const porta = document.querySelector('.porta'), esito = document.getElementById('esito'), campo = document.getElementById('codice'), RICORDO = 'aetherdrift';
 const fermi = matchMedia('(prefers-reduced-motion: reduce)').matches, b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const pacco = fetch('pagina.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('rete'); return r.arrayBuffer(); }).then(b => { const n = new DataView(b).getUint32(0, true); return { testa: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), corpo: new Uint8Array(b, 4 + n) }; });
 pacco.catch(() => {});
 const aes = (k, uso) => crypto.subtle.importKey('raw', k, 'AES-GCM', false, [uso]), apri = async (k, iv, dati) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await aes(k, 'decrypt'), dati));
 
+// l'elenco dei permessi (Permit.cs): una riga per codice, con sigla, scadenza e il blocco che porta la chiave della pagina. L'ora è quella del sito
+async function elenco() {
+  const r = await fetch('permessi.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('rete'); const righe = (await r.text()).split('\n'), dato = n => (righe.find(x => x.startsWith(n + '=')) || '').slice(n.length + 1);
+  return { ora: Date.parse(r.headers.get('date')) / 1000 || Date.now() / 1000, sale: b64(dato('sale')), giri: +dato('giri'), codici: righe.map(x => x.split(';')).filter(c => c.length === 5) };
+}
+const testo = new TextEncoder(), firma = async (k, cosa) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', k, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), typeof cosa === 'string' ? testo.encode(cosa) : cosa));
+const vale = (c, ora) => !c ? 'Codice sbagliato. Controlla di averlo copiato tutto.' : c[1] === '1' ? 'Questo codice è stato fermato.' : c[1] !== '0' && ora >= +c[1] ? 'Il tuo codice è scaduto. Chiedine altro a chi te l\'ha dato.' : '';
+
+/** La chiave della pagina e la sigla del codice, oppure il motivo per cui non apre. */
 async function chiave(codice) {
-  const { testa } = await pacco, base = await crypto.subtle.importKey('raw', new TextEncoder().encode(codice.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
-  for (const c of testa.codici) { const k = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(c.sale), iterations: testa.giri }, base, 256); try { return await apri(k, b64(c.iv), b64(c.chiave)); } catch { } }
-  return null;
+  const e = await elenco(), base = await crypto.subtle.importKey('raw', testo.encode(codice.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
+  const radice = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.sale, iterations: e.giri }, base, 256)), sigla = [...(await firma(radice, 'id')).subarray(0, 10)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const c = e.codici.find(x => x[0] === sigla), perche = vale(c, e.ora); if (perche) return { perche };
+  const blocco = b64(c[4]), corpo = blocco.subarray(0, -32), prova = await firma(await firma(radice, 'sito/2/'), corpo); if (!prova.every((x, i) => x === blocco[corpo.length + i])) return { perche: vale() };
+  const chiaro = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: blocco.subarray(0, 16) }, await crypto.subtle.importKey('raw', await firma(radice, 'sito/1/'), 'AES-CBC', false, ['decrypt']), blocco.subarray(16, -32)));
+  return { sigla, k: b64(/^chiave=(.+)$/m.exec(chiaro)[1]) };
 }
 async function entra(k) {
   const { testa, corpo } = await pacco, dati = await apri(k, b64(testa.iv), corpo), n = new DataView(dati.buffer).getUint32(0, true), indice = JSON.parse(new TextDecoder().decode(dati.subarray(4, 4 + n))); let da = 4 + n; const dove = {};
@@ -86,12 +98,12 @@ async function entra(k) {
 }
 porta.querySelector('form').addEventListener('submit', async e => {
   e.preventDefault(); const bottone = e.target.querySelector('button'); bottone.disabled = true; esito.className = ''; esito.textContent = 'Apro la pagina…';
-  try { const k = await chiave(campo.value); if (k) { try { sessionStorage.setItem(RICORDO, btoa(String.fromCharCode(...k))); } catch { } await entra(k); return; } esito.textContent = 'Codice sbagliato. Controlla di averlo copiato tutto.'; }
+  try { const { k, sigla, perche } = await chiave(campo.value); if (k) { try { sessionStorage.setItem(RICORDO, sigla + ' ' + btoa(String.fromCharCode(...k))); } catch { } await entra(k); return; } esito.textContent = perche; }
   catch { esito.textContent = 'La pagina non si è scaricata. Controlla internet e riprova.'; }
   esito.className = 'errore'; bottone.disabled = false; campo.select();
 });
-// finché la scheda resta aperta il codice non si richiede
-(async () => { let k = null; try { k = sessionStorage.getItem(RICORDO); } catch { } if (k) try { await entra(b64(k)); return; } catch { sessionStorage.removeItem(RICORDO); } campo.focus({ preventScroll: true }); })();
+// finché la scheda resta aperta, e il codice vale, non si richiede
+(async () => { let r = null; try { r = sessionStorage.getItem(RICORDO); } catch { } if (r) try { const [sigla, k] = r.split(' '), e = await elenco(); if (!vale(e.codici.find(x => x[0] === sigla), e.ora)) { await entra(b64(k)); return; } sessionStorage.removeItem(RICORDO); } catch { sessionStorage.removeItem(RICORDO); } campo.focus({ preventScroll: true }); })();
 for (const a of document.getAnimations()) if (a.animationName === 'scorre') a.startTime = 0;
 </script>
 </body>
