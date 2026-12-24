@@ -76,7 +76,7 @@ const vale = (c, ora) => !c ? 'Codice sbagliato. Controlla di averlo copiato tut
 async function chiave(codice) {
   const e = await elenco(), base = await crypto.subtle.importKey('raw', testo.encode(codice.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
   const radice = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.sale, iterations: e.giri }, base, 256)), sigla = [...(await firma(radice, 'id')).subarray(0, 10)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
-  const c = e.codici.find(x => x[0] === sigla), perche = vale(c, e.ora); if (perche) return { perche };
+  const c = e.codici.find(x => x[0] === sigla), perche = vale(c, e.ora); if (perche) return { perche, manca: !c };
   const blocco = b64(c[4]), corpo = blocco.subarray(0, -32), prova = await firma(await firma(radice, 'sito/2/'), corpo); if (!prova.every((x, i) => x === blocco[corpo.length + i])) return { perche: vale() };
   const chiaro = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: blocco.subarray(0, 16) }, await crypto.subtle.importKey('raw', await firma(radice, 'sito/1/'), 'AES-CBC', false, ['decrypt']), blocco.subarray(16, -32)));
   return { sigla, k: b64(/^chiave=(.+)$/m.exec(chiaro)[1]) };
@@ -96,10 +96,18 @@ async function entra(k) {
   document.querySelector('.album').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); foto.src = a.href; foto.alt = a.querySelector('img').alt; grande.showModal(); }); grande.addEventListener('click', () => grande.close());
   scrollTo(0, 0);
 }
+// un codice appena creato ci mette circa un minuto ad arrivare qui: se manca, la pagina lo ricerca da sola per due minuti, finché non si scrive altro
+let giro = 0; const ATTESA = 8000, VOLTE = 15; campo.addEventListener('input', () => { giro++; });
 porta.querySelector('form').addEventListener('submit', async e => {
-  e.preventDefault(); const bottone = e.target.querySelector('button'); bottone.disabled = true; esito.className = ''; esito.textContent = 'Apro la pagina…';
-  try { const { k, sigla, perche } = await chiave(campo.value); if (k) { try { sessionStorage.setItem(RICORDO, sigla + ' ' + btoa(String.fromCharCode(...k))); } catch { } await entra(k); return; } esito.textContent = perche; }
-  catch { esito.textContent = 'La pagina non si è scaricata. Controlla internet e riprova.'; }
+  e.preventDefault(); const mio = ++giro, bottone = e.target.querySelector('button'); bottone.disabled = true; esito.className = ''; esito.textContent = 'Apro la pagina…';
+  try {
+    let r = await chiave(campo.value); const intero = campo.value.toUpperCase().replace(/[^A-Z0-9]/g, '').length === 16;
+    for (let i = 0; r.manca && intero && i < VOLTE; i++) {
+      if (!i) { esito.textContent = 'Non trovo ancora questo codice. Se te l\'hanno appena dato, resta qui: riprovo da solo. Se no, controlla di averlo copiato tutto.'; bottone.disabled = false; }
+      await new Promise(f => setTimeout(f, ATTESA)); if (mio !== giro) return; try { r = await chiave(campo.value); } catch { } if (mio !== giro) return;
+    }
+    const { k, sigla, perche } = r; if (k) { try { sessionStorage.setItem(RICORDO, sigla + ' ' + btoa(String.fromCharCode(...k))); } catch { } await entra(k); return; } esito.textContent = perche;
+  } catch { esito.textContent = 'La pagina non si è scaricata. Controlla internet e riprova.'; }
   esito.className = 'errore'; bottone.disabled = false; campo.select();
 });
 // finché la scheda resta aperta, e il codice vale, non si richiede
