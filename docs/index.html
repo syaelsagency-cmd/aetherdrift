@@ -4,132 +4,95 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AETHERDRIFT</title>
-<meta name="description" content="Un gioco d'azione visto dall'alto, in pixel art: cinque capitoli, tre classi, custodi enormi. Versione di prova per gli amici, per Windows.">
+<meta name="description" content="Pagina per gli amici: si apre con il codice.">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#43356a">
 <meta property="og:title" content="AETHERDRIFT">
-<meta property="og:description" content="Il mondo si è spezzato e tu hai perso i ricordi. Riprenditeli.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://syaelsagency-cmd.github.io/aetherdrift/">
+<meta property="og:description" content="Pagina per gli amici: si apre con il codice.">
 <meta property="og:image" content="https://syaelsagency-cmd.github.io/aetherdrift/anteprima.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icona.png">
-<link rel="preload" href="tale.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="stile.css">
+<style>
+@font-face { font-family: Tale; src: url(tale.ttf); font-display: swap; }
+:root { --k: 3px; --viola: #43356a; --inchiostro: #231b36; --sabbia: #ddcd97; --avorio: #fff3d8; --lato: clamp(20px, 6vw, 112px); }
+@supports (width: round(up, 1px, 1px)) { :root { --k: max(2px, round(nearest, max(100vw / 640, 100svh / 380), 1px)); } }
+* { box-sizing: border-box; margin: 0; }
+body { font: 17px/1.6 "Segoe UI", system-ui, sans-serif; color: var(--avorio); background: var(--viola); }
+i, b.film { display: block; image-rendering: pixelated; }
+:focus-visible { outline: 3px solid #25f1ee; outline-offset: 3px; }
+.eroe { position: relative; height: min(100svh, 360 * var(--k)); min-height: 560px; overflow: hidden; background: #b48bb6; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.eroe h1, .invito, .porta form { position: relative; }
+.eroe h1 { padding-top: clamp(20px, 5svh, 56px); line-height: 0; }
+.eroe h1 img { width: min(88vw, 804px); height: auto; }
+.mondo { position: absolute; left: 50%; bottom: 0; width: calc(840 * var(--k)); height: calc(360 * var(--k)); margin-left: calc(-420 * var(--k)); }
+/* le nuvole scorrono senza fine: l'immagine è lunga 1632 punti e la sua seconda metà è lo specchio della prima */
+.scorre { position: absolute; left: 0; bottom: 0; width: calc(2472 * var(--k)); height: calc(var(--h) * var(--k)); background-size: calc(1632 * var(--k)) 100%; background-repeat: repeat-x; will-change: transform; animation: scorre var(--t) linear infinite; }
+.nuvole1 { background-image: url(nuvole_1.png); --h: 128; --t: 190s; }
+.nuvole2 { background-image: url(nuvole_2.png); --h: 110; --t: 120s; }
+.nuvole3 { background-image: url(nuvole_3.png); --h: 89; --t: 76s; }
+.terra { background-image: url(terra.png); background-position-x: calc(-500 * var(--k)); --h: 89; --t: 54s; margin-bottom: calc(-34 * var(--k)); }
+@keyframes scorre { to { transform: translate3d(calc(-1632 * var(--k)), 0, 0); } }
+.scarica { display: inline-block; padding: 11px 30px 13px; font: 400 32px/1.25 Tale, Georgia, serif; text-decoration: none; color: var(--inchiostro); background: var(--avorio); box-shadow: 0 4px 0 #c4ac78; border: 0; cursor: pointer; }
+.scarica:hover { background: #fff; }
+.scarica:active { transform: translateY(4px); box-shadow: none; }
+.porta { height: 100svh; justify-content: flex-start; color: var(--inchiostro); }
+.porta form { width: min(100%, 520px); margin-top: clamp(40px, 13svh, 150px); padding: 0 20px; display: grid; justify-items: center; gap: 14px; }
+.porta label { font: 400 32px/1.2 Tale, Georgia, serif; }
+.porta input { width: 100%; padding: 13px 16px; font: 600 20px/1.3 Consolas, ui-monospace, monospace; text-align: center; text-transform: uppercase; color: var(--inchiostro); background: #f4f7ee; border: 0; border-radius: 0; }
+.porta p { min-height: 27px; }
+.porta .errore { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
-<header class="eroe" id="inizio">
-  <div class="mondo" aria-hidden="true">
-    <i class="strato cielo"></i><i class="nucleo"></i><i class="strato nuvole1"></i><i class="barca"></i><i class="strato isole"></i><i class="strato nuvole2"></i><i class="strato nuvole3"></i><i class="strato terra"></i>
-  </div>
+<header class="eroe porta">
+  <div class="mondo" aria-hidden="true"><i class="scorre nuvole1"></i><i class="scorre nuvole2"></i><i class="scorre nuvole3"></i><i class="scorre terra"></i></div>
   <h1><img src="logo.png" width="1072" height="160" alt="AETHERDRIFT"></h1>
-  <div class="invito">
-    <p>Il mondo si è spezzato e tu hai perso i ricordi. Riprenditeli.</p>
-    <a class="scarica" href="https://github.com/syaelsagency-cmd/aetherdrift/releases/latest/download/AETHERDRIFT_Setup.exe">Scarica il gioco</a>
-    <small>Per Windows 10 e 11, 64 bit. Ti serve il <a href="#installa">codice amici</a>.</small>
-  </div>
+  <form>
+    <label for="codice">Scrivi il codice amici</label>
+    <input id="codice" name="codice" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="esito">
+    <button class="scarica">Entra</button>
+    <p id="esito" role="status">Lo ha chi ti ha mandato questa pagina.</p>
+    <noscript><p>Per aprire la pagina serve JavaScript.</p></noscript>
+  </form>
 </header>
+<script>
+// Apre la pagina cifrata col codice amici. Il codice non parte mai da questo computer: qui dentro diventa la chiave che apre pagina.bin.
+const porta = document.querySelector('.porta'), esito = document.getElementById('esito'), campo = document.getElementById('codice'), RICORDO = 'aetherdrift';
+const fermi = matchMedia('(prefers-reduced-motion: reduce)').matches, b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const pacco = fetch('pagina.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('rete'); return r.arrayBuffer(); }).then(b => { const n = new DataView(b).getUint32(0, true); return { testa: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), corpo: new Uint8Array(b, 4 + n) }; });
+pacco.catch(() => {});
+const aes = (k, uso) => crypto.subtle.importKey('raw', k, 'AES-GCM', false, [uso]), apri = async (k, iv, dati) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await aes(k, 'decrypt'), dati));
 
-<nav aria-label="Sezioni">
-  <a href="#capitoli">Capitoli</a><a href="#classi">Classi</a><a href="#spedizione">Spedizione</a><a href="#foto">Foto</a><a href="#installa">Installazione</a><a href="#comandi">Comandi</a><a href="#novita">Novità</a>
-</nav>
-
-<main>
-<section class="apertura" id="capitoli">
-  <h2>Un viaggio in cinque capitoli</h2>
-  <p>AETHERDRIFT è un gioco d'azione visto dall'alto. Esplori rovine, accendi macchine antiche, guidi raggi di luce e scatti fra i colpi di custodi enormi. È una versione di prova: il tuo parere serve a finirla.</p>
-</section>
-
-<article class="luogo l1"><i role="img" aria-label="Una radura circondata da pietre, con il Viandante a terra"></i><div><h3>L'Eco nei Giardini Sommersi</h3><p>Ti svegli in una radura, senza ricordi e senza nome. Nel visore c'è una voce.</p></div></article>
-<article class="luogo l2"><i role="img" aria-label="Terrazze di pietra rosa e cristalli sopra le nuvole"></i><div><h3>Le Terrazze di Quarzo</h3><p>Una città di cristallo sopra le nuvole, e un segnale deviato.</p></div></article>
-<article class="luogo l3"><i role="img" aria-label="Una foresta verde con funghi giganti e lanterne"></i><div><h3>La Foresta di Spore</h3><p>Qui sotto qualcosa respira nel sonno, ed è grande.</p></div></article>
-<article class="luogo l4"><i role="img" aria-label="Una scala che scende sottoterra, fra scaffali di libri"></i><div><h3>Gli Archivi Sepolti</h3><p>Qui è scritto tutto di tutti. Di te resta solo un numero.</p></div></article>
-<article class="luogo l5"><i role="img" aria-label="Isole sospese nel buio attorno a un cerchio nero"></i><div><h3>Il Nucleo Fratturato</h3><p>In mezzo c'è qualcuno che sta zitto apposta.</p></div></article>
-
-<section class="classi" id="classi">
-  <h2>Scegli come combattere</h2>
-  <ul>
-    <li><div class="figura" aria-hidden="true"><i class="eroe-arciere"></i><i class="arma arco"></i></div><h3>Arciere</h3><p>Frecce rapide che rallentano chi ti insegue. Tieni tutti lontani e scegli tu quando avvicinarti.</p></li>
-    <li><div class="figura" aria-hidden="true"><i class="eroe-mago"></i><i class="arma bastone"></i></div><h3>Mago</h3><p>Globi che cercano il bersaglio, fuoco a terra, fulmini che saltano da un nemico all'altro.</p></li>
-    <li><div class="figura" aria-hidden="true"><i class="eroe-spada"></i><i class="arma spada"></i></div><h3>Spadaccino</h3><p>Tre fendenti da vicino e una parata al momento giusto. Sei spade, ognuna col suo colpo.</p></li>
-  </ul>
-  <p class="nota">A ogni livello scegli una carta su tre. Le abilità che preferisci stanno sui tasti <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd>.</p>
-</section>
-
-<section class="spedizione" id="spedizione">
-  <div class="custodi" role="img" aria-label="Cinque custodi del gioco"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><i class="c5"></i></div>
-  <div class="testo">
-    <h2>Ancora uno, poi torno</h2>
-    <p>Oltre alla storia c'è la Spedizione. Scendi di custode in custode, in tappe che cambiano ogni volta. Dopo ognuno decidi: torni con quello che hai preso, o lo rischi per il prossimo.</p>
-    <p>I custodi sono dodici e le difficoltà tre: Facile, Media e Hardcore. In Hardcore, se cadi, l'eroe riparte da zero.</p>
-  </div>
-</section>
-
-<section class="foto" id="foto">
-  <h2>Foto dal gioco</h2>
-  <div class="album">
-    <figure class="grande"><a href="foto_avamposto.webp"><img src="foto_avamposto.webp" width="1920" height="1080" alt="La piazza dell'Avamposto con la Fucina, i passanti e un fuoco di cristallo"></a><figcaption>L'Avamposto: qui parli, compri e prendi gli incarichi</figcaption></figure>
-    <figure><a href="foto_foresta.webp"><img loading="lazy" src="foto_foresta.webp" width="1280" height="720" alt="Un combattimento nella Foresta di Spore, con un cerchio di rovi a terra"></a><figcaption>Uno scontro nella Foresta di Spore</figcaption></figure>
-    <figure><a href="foto_raggio.webp"><img loading="lazy" src="foto_raggio.webp" width="1280" height="720" alt="Un raggio di luce deviato da un prisma in un cortile viola"></a><figcaption>Guida il raggio colpendo i prismi</figcaption></figure>
-    <figure><a href="foto_organo.webp"><img loading="lazy" src="foto_organo.webp" width="1280" height="720" alt="Quattro pedane collegate da fili di luce nella Torre dell'Organo"></a><figcaption>Quattro pedane da tenere accese insieme</figcaption></figure>
-    <figure><a href="foto_talenti.webp"><img loading="lazy" src="foto_talenti.webp" width="1280" height="720" alt="Tre carte talento fra cui scegliere"></a><figcaption>Sali di livello e scegli una carta</figcaption></figure>
-    <figure><a href="foto_inventario.webp"><img loading="lazy" src="foto_inventario.webp" width="1280" height="720" alt="L'inventario con il personaggio, lo zaino e il confronto fra due oggetti"></a><figcaption>L'inventario confronta i pezzi per te</figcaption></figure>
-  </div>
-</section>
-
-<section class="installa" id="installa">
-  <div class="passi">
-    <h2>Come si installa</h2>
-    <ol>
-      <li><h3>Scarica il setup e aprilo</h3><p>È un file piccolo: il gioco lo scarica lui, circa 45 MB.</p></li>
-      <li><h3>Se Windows ti ferma, vai avanti</h3><p>Può dire "Windows ha protetto il PC". Premi <b>Ulteriori informazioni</b>, poi <b>Esegui comunque</b>. Succede con i programmi senza firma a pagamento.</p></li>
-      <li><h3>Scrivi il codice amici</h3><p>Chiedilo a chi ti ha mandato questa pagina. Poi premi <b>Installa</b>.</p></li>
-    </ol>
-    <p>Da quel momento apri il gioco dall'icona sul desktop. Gli aggiornamenti arrivano da soli e le partite salvate restano.</p>
-    <a class="scarica" href="https://github.com/syaelsagency-cmd/aetherdrift/releases/latest/download/AETHERDRIFT_Setup.exe">Scarica il gioco</a>
-    <details lang="en"><summary>Instructions in English</summary><p>Download the setup and open it. If Windows says "Windows protected your PC", choose <b>More info</b>, then <b>Run anyway</b>. Type the friends code (ask whoever sent you this page) and choose <b>Install</b>. Windows 10 or 11, 64 bit. The game is in Italian and English.</p></details>
-  </div>
-  <div class="comandi" id="comandi">
-    <h2>Comandi</h2>
-    <table>
-      <thead><tr><th scope="col">Azione</th><th scope="col">Tastiera e mouse</th><th scope="col">Gamepad</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Muoversi</th><td>W A S D</td><td>levetta sinistra</td></tr>
-        <tr><th scope="row">Scatto</th><td>Spazio</td><td>A</td></tr>
-        <tr><th scope="row">Attacco</th><td>clic sinistro</td><td>X</td></tr>
-        <tr><th scope="row">Modulo</th><td>clic destro</td><td>Y</td></tr>
-        <tr><th scope="row">Abilità</th><td>Z X C</td><td>croce</td></tr>
-        <tr><th scope="row">Parlare, aprire</th><td>E</td><td>B</td></tr>
-        <tr><th scope="row">Bere una fiala</th><td>R</td><td>LT</td></tr>
-        <tr><th scope="row">Inventario</th><td>I</td><td>croce giù</td></tr>
-        <tr><th scope="row">Mappa</th><td>M</td><td>levetta sinistra premuta</td></tr>
-        <tr><th scope="row">Diario</th><td>Tab</td><td>Select</td></tr>
-      </tbody>
-    </table>
-    <p>Durante lo scatto niente ti colpisce: è la mossa più importante.</p>
-  </div>
-</section>
-
-<section class="novita" id="novita">
-  <h2>Novità</h2>
-  <div><p>Versione 2026.12.23.3</p>
-  <ul>
-    <li>Pi&#249; fluido: tolti gli scatti, comandi pi&#249; pronti.</li>
-    <li>Le pedane da premere insieme si vedono tutte, con una freccia sopra e il conto.</li>
-    <li>Il raggio di luce: si vede dove deve arrivare e dove andr&#224; se giri un prisma.</li>
-    <li>Mira spiega i cristalli e ti regala i primi 80 da spendere.</li>
-    <li>Il secondo boss del Capitolo 1 ha mosse tutte sue, e anche i guardiani degli altri capitoli.</li>
-    <li>Prologo pi&#249; chiaro e sei ricordi del tuo passato nella storia.</li>
-    <li>Diario: la nuova pagina Persone dice chi &#232; chi.</li>
-    <li>Porte, Piloni, brecce e casse si animano.</li>
-    <li>La banca dei cristalli ora &#232; una grande Conchiglia.</li>
-  </ul></div>
-</section>
-</main>
-
-<footer>
-  <img src="logo.png" width="1072" height="160" alt="" loading="lazy">
-  <p>© 2026 AETHERDRIFT. Tutti i diritti riservati: il gioco, le immagini e i file non si possono copiare, modificare o ridistribuire.</p>
-  <p><a href="#inizio">Torna in alto</a> <a href="https://github.com/syaelsagency-cmd/aetherdrift/releases">Tutte le versioni</a></p>
-</footer>
+async function chiave(codice) {
+  const { testa } = await pacco, base = await crypto.subtle.importKey('raw', new TextEncoder().encode(codice.toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
+  for (const c of testa.codici) { const k = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(c.sale), iterations: testa.giri }, base, 256); try { return await apri(k, b64(c.iv), b64(c.chiave)); } catch { } }
+  return null;
+}
+async function entra(k) {
+  const { testa, corpo } = await pacco, dati = await apri(k, b64(testa.iv), corpo), n = new DataView(dati.buffer).getUint32(0, true), indice = JSON.parse(new TextDecoder().decode(dati.subarray(4, 4 + n))); let da = 4 + n; const dove = {};
+  for (const f of indice.file) { dove[f.nome] = URL.createObjectURL(new Blob([dati.subarray(da, da + f.peso)], { type: f.tipo })); da += f.peso; }
+  const stile = document.createElement('style'); stile.textContent = indice.css.replace(/url\(([^)]+)\)/g, (t, nome) => dove[nome] ? `url(${dove[nome]})` : t); document.head.append(stile);
+  const nuova = document.createElement('div'); nuova.innerHTML = indice.html.replace(/(src|href)="([^"]+)"/g, (t, a, nome) => dove[nome] ? `${a}="${dove[nome]}"` : t);
+  await Promise.all([...nuova.querySelectorAll('.mondo img')].map(i => i.decode().catch(() => {})));
+  document.body.replaceChildren(...nuova.childNodes);
+  // le nuvole continuano da dov'erano alla porta
+  for (const a of document.getAnimations()) if (a.animationName === 'scorre') a.startTime = 0;
+  // ciò che è fuori dallo schermo sta fermo
+  const occhio = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle('lontano', !e.isIntersecting)), { rootMargin: '120px' }); document.querySelectorAll('.eroe, .classi, .custodi').forEach(e => occhio.observe(e));
+  const grande = document.querySelector('dialog'), foto = grande.querySelector('img');
+  document.querySelector('.album').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); foto.src = a.href; foto.alt = a.querySelector('img').alt; grande.showModal(); }); grande.addEventListener('click', () => grande.close());
+  scrollTo(0, 0);
+}
+porta.querySelector('form').addEventListener('submit', async e => {
+  e.preventDefault(); const bottone = e.target.querySelector('button'); bottone.disabled = true; esito.className = ''; esito.textContent = 'Apro la pagina…';
+  try { const k = await chiave(campo.value); if (k) { try { sessionStorage.setItem(RICORDO, btoa(String.fromCharCode(...k))); } catch { } await entra(k); return; } esito.textContent = 'Codice sbagliato. Controlla di averlo copiato tutto.'; }
+  catch { esito.textContent = 'La pagina non si è scaricata. Controlla internet e riprova.'; }
+  esito.className = 'errore'; bottone.disabled = false; campo.select();
+});
+// finché la scheda resta aperta il codice non si richiede
+(async () => { let k = null; try { k = sessionStorage.getItem(RICORDO); } catch { } if (k) try { await entra(b64(k)); return; } catch { sessionStorage.removeItem(RICORDO); } campo.focus({ preventScroll: true }); })();
+for (const a of document.getAnimations()) if (a.animationName === 'scorre') a.startTime = 0;
+</script>
 </body>
 </html>
