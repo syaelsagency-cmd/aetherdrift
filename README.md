@@ -2,6 +2,8 @@
 
 Versione di prova per gli amici. / Test version for friends.
 
+**La pagina del gioco, con foto e istruzioni: https://syaelsagency-cmd.github.io/aetherdrift/**
+
 **[Scarica il setup / Download the setup](https://github.com/syaelsagency-cmd/aetherdrift/releases/latest/download/AETHERDRIFT_Setup.exe)** (Windows 10 / 11, 64 bit)
 
 ## Italiano
